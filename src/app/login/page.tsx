@@ -5,10 +5,19 @@ import { googleConfigured, allowedDomain } from "@/lib/google";
 
 export const metadata = { title: "Entrar" };
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  const { error } = await searchParams;
+function errorDeEntrada(error: string | undefined): string | null {
+  if (!error) return null;
+  if (error === "1" || error === "clave") return "El usuario o la contraseña no son correctos.";
+  if (error.startsWith("bloq-")) return `Demasiados intentos. Probá de nuevo en ${error.slice(5)} minutos (también queda bloqueado en el sistema).`;
+  if (error === "sin-buzon") return "Tu usuario del sistema todavía no tiene buzón en Outreach. Pedile a un administrador que te sume en Remitentes con tu mismo nombre.";
+  if (error === "sin-sistema") return "No se pudo leer DARTPAC SISTEMA. Probá en un momento.";
+  return null;
+}
+
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string; u?: string }> }) {
+  const { error, u } = await searchParams;
   const google = googleConfigured();
-  const passwordError = error === "1";
+  const passwordError = errorDeEntrada(error);
   const googleError = error && !passwordError ? (error === "google-sin-configurar" ? "El acceso con Google aún no está configurado." : error) : null;
   return (
     <div className="login-bg relative grid min-h-screen place-items-center overflow-hidden px-4">
@@ -40,22 +49,37 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               </a>
               <p className="mt-2 text-center text-xs text-white/50">Solo cuentas @{allowedDomain()}</p>
               <div className="my-5 flex items-center gap-3 text-xs uppercase tracking-wider text-white/40">
-                <span className="h-px flex-1 bg-white/15" />o con contraseña<span className="h-px flex-1 bg-white/15" />
+                <span className="h-px flex-1 bg-white/15" />o con tu usuario del sistema<span className="h-px flex-1 bg-white/15" />
               </div>
             </>
           )}
           {googleError && <p className="mb-4 rounded-lg bg-red-500/15 px-3 py-2 text-sm text-red-200">{googleError}</p>}
+          <label htmlFor="usuario" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-white/70">Correo o usuario</label>
+          <input
+            id="usuario"
+            name="usuario"
+            type="text"
+            inputMode="email"
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
+            autoComplete="username"
+            autoFocus={!google}
+            defaultValue={u ?? ""}
+            placeholder="tu@plupackembalajes.com"
+            className="mb-4 w-full rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 text-white placeholder:text-white/40 focus:border-white/50 focus:outline-none"
+          />
           <label htmlFor="password" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-white/70">Contraseña</label>
           <input
             id="password"
             name="password"
             type="password"
             required
-            autoFocus={!google}
             autoComplete="current-password"
             className="w-full rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 text-white placeholder:text-white/40 focus:border-white/50 focus:outline-none"
           />
-          {passwordError && <p className="mt-2 text-sm text-red-300">La contraseña no es correcta.</p>}
+          <p className="mt-2 text-xs text-white/50">La misma contraseña de DARTPAC SISTEMA. Sin correo, entra la contraseña común del panel.</p>
+          {passwordError && <p className="mt-2 text-sm text-red-300">{passwordError}</p>}
           <button
             className={`mt-6 w-full rounded-xl py-2.5 font-semibold shadow-lg shadow-black/20 transition active:scale-[0.99] ${
               google ? "border border-white/25 bg-white/10 text-white hover:bg-white/20" : "bg-white text-navy hover:bg-navy-50"
