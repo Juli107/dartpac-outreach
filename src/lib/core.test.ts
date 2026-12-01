@@ -388,3 +388,31 @@ test("bot de WhatsApp: aviso de Meta, firma, pausa y conversación", async () =>
   assert.ok(botEncendido());
   process.env = antes;
 });
+
+import { pbkdf2Sync, createHash } from "node:crypto";
+import { candidatos, buzonDe, claveOk } from "./usuarios-sistema.ts";
+
+test("entrar con el usuario de DARTPAC SISTEMA: correo o nombre, misma contraseña", async () => {
+  const salt = "abc123";
+  const hash = "p2$" + pbkdf2Sync(Buffer.from("Clave-Segura-9"), Buffer.from("dartpac|" + salt), 150_000, 32, "sha256").toString("hex");
+  const viejo = createHash("sha256").update("s2|otra", "utf8").digest("hex");
+  const usuarios = [
+    { id: "u1", nombre: "Julián Cuello", rol: "admin", salt, hash },
+    { id: "u2", nombre: "Luis Mendieta", rol: "ventas", salt: "s2", hash: viejo },
+    { id: "u3", nombre: "Ailén", rol: "ventas", salt, hash },
+  ];
+  const buzones = [
+    { id: "b1", email: "julian@plupackembalajes.com", name: "Julian Cuello" },
+    { id: "b2", email: "luis@plupackembalajes.com", name: "Luis" },
+  ];
+  assert.equal(buzonDe("Luis Mendieta", buzones)?.email, "luis@plupackembalajes.com");
+  assert.deepEqual(candidatos("JULIAN@plupackembalajes.com", usuarios, buzones).map((u) => u.id), ["u1"]);
+  assert.deepEqual(candidatos("luis@plupackembalajes.com", usuarios, buzones).map((u) => u.id), ["u2"]);
+  assert.deepEqual(candidatos("ailen", usuarios, buzones).map((u) => u.id), ["u3"]);
+  assert.deepEqual(candidatos("julian", usuarios, buzones).map((u) => u.id), ["u1"]);
+  assert.deepEqual(candidatos("nadie@x.com", usuarios, buzones), []);
+  assert.equal(await claveOk(usuarios[0], "Clave-Segura-9"), true);
+  assert.equal(await claveOk(usuarios[0], "clave-segura-9"), false);
+  assert.equal(await claveOk(usuarios[1], "otra"), true);
+  assert.equal(await claveOk({ id: "x", nombre: "x" }, "algo"), false);
+});
