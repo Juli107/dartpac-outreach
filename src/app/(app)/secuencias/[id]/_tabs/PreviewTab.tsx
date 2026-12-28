@@ -20,7 +20,7 @@ export async function PreviewTab({ seq, sp }: { seq: Seq; sp: TabParams }) {
     cargarVariables(),
   ]);
   const contact = people.find((p) => p.contactId === sp.contacto)?.contact ?? people[0]?.contact ?? SAMPLE;
-  const company = process.env.COMPANY_NAME ?? "Plupack Embalajes";
+  const company = process.env.COMPANY_NAME ?? "Dartpac";
   const from = seq.sender ? `${seq.sender.name} <${seq.sender.email}>` : "(sin remitente: elígelo en Ajustes)";
   const signature = seq.sender ? renderSignature(seq.sender, company, "", renderTemplate(seq.sender.signature, contact, { sender: seq.sender, vars })) : null;
   const days = stepDays(seq.steps);

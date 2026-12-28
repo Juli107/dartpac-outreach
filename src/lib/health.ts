@@ -1,3 +1,4 @@
+import { dominioPrincipal } from "./dominios";
 import { resolveTxt } from "node:dns/promises";
 import { db } from "./db";
 import { sentToday } from "./quota";
@@ -233,7 +234,7 @@ async function txt(name: string) {
 }
 
 /** SPF, DKIM y DMARC del dominio: sin ellos Gmail y Outlook mandan los correos a spam. */
-export async function domainChecks(domain = (process.env.GOOGLE_ALLOWED_DOMAIN ?? "plupackembalajes.com").toLowerCase()): Promise<Check[]> {
+export async function domainChecks(domain = dominioPrincipal()): Promise<Check[]> {
   const cached = dnsCache.get(domain);
   if (cached && Date.now() - cached.at < 6 * 3600_000) return cached.checks;
   const [root, dmarc, dkim] = await Promise.all([txt(domain), txt(`_dmarc.${domain}`), txt(`google._domainkey.${domain}`)]);

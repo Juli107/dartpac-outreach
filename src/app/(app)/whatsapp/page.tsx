@@ -38,7 +38,7 @@ export default async function WhatsApp({ searchParams }: { searchParams: Promise
   const checks: Check[] = [
     { level: numeros ? "ok" : "warn", title: numeros ? "Número de la API cargado en Remitentes" : "Falta cargar el ID del número de Meta", detail: numeros ? undefined : "Se pone en Remitentes, en «ID del número en Meta»." },
     { level: env("WHATSAPP_TOKEN") ? "ok" : "warn", title: env("WHATSAPP_TOKEN") ? "Token de WhatsApp cargado" : "Falta WHATSAPP_TOKEN en Vercel" },
-    { level: env("WHATSAPP_APP_SECRET") && env("WHATSAPP_VERIFY_TOKEN") ? "ok" : "warn", title: env("WHATSAPP_APP_SECRET") && env("WHATSAPP_VERIFY_TOKEN") ? "Webhook listo para recibir mensajes" : "Faltan WHATSAPP_APP_SECRET y WHATSAPP_VERIFY_TOKEN en Vercel", detail: `URL para Meta: ${process.env.APP_URL ?? "https://outreach.plupackembalajes.com"}/api/whatsapp` },
+    { level: env("WHATSAPP_APP_SECRET") && env("WHATSAPP_VERIFY_TOKEN") ? "ok" : "warn", title: env("WHATSAPP_APP_SECRET") && env("WHATSAPP_VERIFY_TOKEN") ? "Webhook listo para recibir mensajes" : "Faltan WHATSAPP_APP_SECRET y WHATSAPP_VERIFY_TOKEN en Vercel", detail: `URL para Meta: ${process.env.APP_URL ?? "https://outreach.dartpac.com.ar"}/api/whatsapp` },
     { level: env("ANTHROPIC_API_KEY") ? "ok" : "info", title: env("ANTHROPIC_API_KEY") ? "El bot responde con IA (Claude)" : "Sin ANTHROPIC_API_KEY: el bot solo manda el saludo fijo" },
     { level: botEncendido() ? "ok" : "off", title: botEncendido() ? "Bot encendido: contesta solo" : "Bot apagado", detail: botEncendido() ? `Se calla ${PAUSA_PERSONA_H} h en un chat cuando una persona contesta desde acá.` : "Se enciende con WHATSAPP_BOT=encendido en Vercel, solo con permiso de Julián." },
   ];

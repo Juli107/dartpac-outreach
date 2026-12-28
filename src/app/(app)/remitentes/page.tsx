@@ -106,7 +106,7 @@ function Fields({ s, prefix }: { s: SenderFields; prefix: string }) {
       </div>
       <div className="sm:col-span-2">
         <label htmlFor={`${prefix}-web`} className="label">Web</label>
-        <input id={`${prefix}-web`} name="website" defaultValue={s.website} placeholder="plupackembalajes.com" className="input" />
+        <input id={`${prefix}-web`} name="website" defaultValue={s.website} placeholder="dartpac.com.ar" className="input" />
       </div>
       <div className="sm:col-span-2">
         <label htmlFor={`${prefix}-img`} className="label">Imagen {s.hasImage ? "(guardada · sube otra para cambiarla)" : "(opcional)"}</label>
@@ -144,7 +144,7 @@ export default async function Senders({
   const google = googleConfigured();
   const senders = await db.sender.findMany({ orderBy: { name: "asc" }, include: { _count: { select: { sequences: true } } } });
   const { byMailbox } = await sentToday();
-  const company = process.env.COMPANY_NAME ?? "Plupack Embalajes";
+  const company = process.env.COMPANY_NAME ?? "Dartpac";
   const tested = senders.find((s) => s.id === prueba);
   return (
     <>

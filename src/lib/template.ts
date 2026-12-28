@@ -70,7 +70,7 @@ export const VARIABLES_FRECUENTES = ["saludo", "nombre", "empresa", "ciudad", "p
 export const RESERVADAS = new Set(Object.keys(FIELDS).filter((k) => k !== "mi_empresa"));
 
 /** Texto de fábrica de {{mi_empresa}}. */
-export const MI_EMPRESA = () => process.env.COMPANY_NAME ?? "Plupack Embalajes";
+export const MI_EMPRESA = () => process.env.COMPANY_NAME ?? "Dartpac";
 
 /** "Buenos días", "Buenas tardes" o "Buenas noches" según la hora local del envío. */
 export function saludo(now: Date, timeZone = process.env.SEND_TIMEZONE ?? "America/Argentina/Buenos_Aires", textos?: Variables["saludo"]) {

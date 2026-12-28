@@ -1,5 +1,6 @@
 import { db } from "./db";
 import { adminEmails, primerNombre } from "./usuario";
+import { variantesEmail } from "./dominios";
 import { mailboxFor, newMessageId, sendRawEmail, senderConnected } from "./mailer";
 import { ahoraAR } from "./reparto";
 import { todayStart } from "./quota";
@@ -21,7 +22,7 @@ export async function armarResumen(now = new Date()) {
   const tot = { mail: 0, whatsapp: 0, llamada: 0 };
   for (const f of filas) { tot.mail += f.mail; tot.whatsapp += f.whatsapp; tot.llamada += f.llamada; }
   const fecha = now.toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long", timeZone: "America/Argentina/Buenos_Aires" });
-  const base = process.env.APP_URL ?? "https://outreach.plupackembalajes.com";
+  const base = process.env.APP_URL ?? "https://outreach.dartpac.com.ar";
 
   const subject = `Resumen del día · ${tot.mail} mails, ${tot.whatsapp} WhatsApp y ${tot.llamada} llamadas`;
   const lineas = filas.map((f) => `- ${f.name}: ${f.mail} mails, ${f.whatsapp} WhatsApp, ${f.llamada} llamadas (${f.personas.size} empresas)`);
@@ -52,7 +53,7 @@ ${filas.map((f) => `<tr><td style="padding:8px 12px;border-bottom:1px solid #e6e
 /** El buzón del administrador (el remitente con su email), si tiene Gmail conectado. */
 async function buzonAdmin() {
   const emails = adminEmails();
-  const s = await db.sender.findFirst({ where: { email: { in: emails, mode: "insensitive" } } });
+  const s = await db.sender.findFirst({ where: { email: { in: emails.flatMap(variantesEmail), mode: "insensitive" } } });
   return s && senderConnected(s) ? s : null;
 }
 

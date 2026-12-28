@@ -5,6 +5,7 @@ import { hasSession, sessionCookie } from "@/lib/session";
 import { encryptSecret } from "@/lib/crypto";
 import { db } from "@/lib/db";
 import { yoCookie } from "@/lib/yo";
+import { mismoEmail, variantesEmail } from "@/lib/dominios";
 import { registrar } from "@/lib/actividad";
 
 function sameState(a: string, b: string) {
@@ -43,7 +44,7 @@ export async function GET(req: NextRequest) {
     res.cookies.set(await sessionCookie());
     // Recuerda quién entró: el Radar elige de entrada su buzón y su firma.
     res.cookies.set(yoCookie(profile.email, profile.name));
-    const sender = await db.sender.findUnique({ where: { email: profile.email }, select: { id: true, name: true } });
+    const sender = await db.sender.findFirst({ where: { email: { in: variantesEmail(profile.email) } }, select: { id: true, name: true } });
     await registrar({ name: sender?.name ?? profile.name, senderId: sender?.id ?? null }, "entro", `Entró con Google (${profile.email})`);
     return res;
   }
@@ -56,17 +57,27 @@ export async function GET(req: NextRequest) {
   if (senderId) {
     const sender = await db.sender.findUnique({ where: { id: senderId } });
     if (!sender) return fail("Ese remitente ya no existe.");
-    if (sender.email !== profile.email) {
+    if (!mismoEmail(sender.email, profile.email)) {
       return fail(`Entraste con ${profile.email}, pero este remitente es ${sender.email}. Elige esa cuenta en Google.`);
     }
   }
   // Conexión recién hecha: se olvida el error de la comprobación anterior.
   const google = { googleRefreshToken: encryptSecret(tokens.refresh_token), googleConnectedAt: new Date(), lastCheckError: null };
-  await db.sender.upsert({
-    where: { email: profile.email },
-    update: google,
-    create: { name: profile.name, email: profile.email, ...google },
-  });
+  // Si el remitente estaba con el correo viejo (@plupackembalajes.com) y se conecta con el nuevo, pasa al nuevo:
+  // Gmail solo deja enviar con el token como la cuenta que lo dio.
+  const previo = senderId
+    ? await db.sender.findUnique({ where: { id: senderId }, select: { id: true } })
+    : await db.sender.findFirst({ where: { email: { in: variantesEmail(profile.email) } }, select: { id: true } });
+  const ocupado = previo ? await db.sender.findFirst({ where: { email: profile.email, NOT: { id: previo.id } }, select: { id: true } }) : null;
+  if (previo && !ocupado) {
+    await db.sender.update({ where: { id: previo.id }, data: { ...google, email: profile.email } });
+  } else {
+    await db.sender.upsert({
+      where: { email: profile.email },
+      update: google,
+      create: { name: profile.name, email: profile.email, ...google },
+    });
+  }
 
   const res = NextResponse.redirect(new URL(`/remitentes?conectado=${encodeURIComponent(profile.email)}`, req.url));
   res.cookies.delete({ name: OAUTH_COOKIE, path: "/api/google" });

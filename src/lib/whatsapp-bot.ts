@@ -78,11 +78,11 @@ export function ventanaAbierta(historial: Linea[], ahora = new Date()) {
 }
 
 export const SALUDO_POR_DEFECTO =
-  "¡Hola! Gracias por escribir a Plupack Embalajes. Recibimos tu mensaje y en breve te responde un asesor (lunes a viernes de 8 a 19 h).";
+  "¡Hola! Gracias por escribir a Dartpac. Recibimos tu mensaje y en breve te responde un asesor (lunes a viernes de 8 a 19 h).";
 
 export function instruccionesBot(info: string) {
   return [
-    "Sos el asistente de WhatsApp de Plupack Embalajes, una empresa argentina que vende embalajes a otras empresas.",
+    "Sos el asistente de WhatsApp de Dartpac, una empresa argentina que vende embalajes a otras empresas.",
     "Respondés consultas de clientes potenciales en español rioplatense (vos), con tono cordial y profesional, en mensajes cortos de WhatsApp: 1 a 4 oraciones, sin títulos ni listas largas.",
     "Usá solo la información del negocio que está abajo. Si te preguntan algo que no está (precios exactos, stock, plazos, descuentos), no lo inventes: pedí los datos que hagan falta (producto o medida, cantidad, localidad) y decí que un asesor le confirma a la brevedad.",
     "Si el cliente pide hablar con una persona, está molesto o quiere cerrar una compra, decile que un asesor lo contacta en breve.",
