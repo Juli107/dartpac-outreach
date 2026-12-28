@@ -193,7 +193,7 @@ export async function pedirTexto(prompt: string | Msg[], o: { rapido?: boolean; 
   const messages: Msg[] = typeof prompt === "string" ? [{ role: "user", content: prompt }] : prompt;
   const system = o.json
     ? "Respondé únicamente con JSON válido, sin texto antes ni después y sin bloques de código."
-    : "Sos un asistente comercial de Plupack Embalajes (DARTPAC), mayorista argentino de film stretch, film PVC, bolsas, embalaje y descartables. Escribí en español rioplatense, claro y sin inventar datos.";
+    : "Sos un asistente comercial de Dartpac, mayorista argentino de film stretch, film PVC, bolsas, embalaje y descartables. Escribí en español rioplatense, claro y sin inventar datos.";
   const res = await llamar({ model: o.rapido ? modeloRapido() : modelo(), max_tokens: o.maxTokens ?? 1500, system, messages }, { intentos: 3 });
   const text = textoDe(res.content);
   return { text, truncated: res.stop_reason === "max_tokens", uso: usoDe(res.usage) };

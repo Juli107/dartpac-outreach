@@ -75,7 +75,7 @@ function repetida(idx: Indice, p: RadarData) {
 const nuevoId = () => "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 const RUBROS_TXT = () => Object.entries(RUB).map(([k, r]) => `${k}: ${r.n}`).join(" · ");
-const SYSTEM_BUSCAR = () => `Sos el buscador de clientes del Radar Comercial de DARTPAC (PLUPack Embalajes), mayorista argentino que rebobina y distribuye film stretch, film PVC y film de polietileno, bolsas, embalaje y descartables, con stock permanente y envíos a todo el país.
+const SYSTEM_BUSCAR = () => `Sos el buscador de clientes del Radar Comercial de Dartpac, mayorista argentino que rebobina y distribuye film stretch, film PVC y film de polietileno, bolsas, embalaje y descartables, con stock permanente y envíos a todo el país.
 
 Tu trabajo: encontrar EMPRESAS REALES de Argentina que puedan comprarle a DARTPAC, en la zona y los rubros que te pidan, y cargarlas con la herramienta guardar_empresas.
 

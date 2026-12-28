@@ -27,7 +27,7 @@ const BATCH = 50;
  * Solo trabajan las secuencias encendidas y dentro de su propio horario.
  */
 export async function runDueSteps(now = new Date()) {
-  const company = process.env.COMPANY_NAME ?? "Plupack Embalajes";
+  const company = process.env.COMPANY_NAME ?? "Dartpac";
   const baseUrl = process.env.APP_URL ?? "http://localhost:3000";
   const summary = { sent: 0, wa: 0, tasks: 0, finished: 0, errors: 0, sequencesOn: 0, outsideWindow: 0, skipped: 0 };
   // Variables del equipo ({{catalogo}}, «si falta», saludo): se leen una vez por pasada.

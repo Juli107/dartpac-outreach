@@ -8,6 +8,7 @@ import { withSignature, renderSignature, sinFirmaRepetida } from "./signature.ts
 import { imageSize } from "./image-size.ts";
 import { nombreDeCopia } from "./labels.ts";
 import { authUrl, readIdToken, DomainError, GMAIL_SCOPE } from "./google.ts";
+import { variantesEmail, mismoEmail, esDelEquipo } from "./dominios.ts";
 import { sendWaTemplate, waApiReady, waParamList } from "./whatsapp-api.ts";
 import { atribuir, agrupar, ranking, tiempos, franja, VARIABLES, csvEnvios, type Envio } from "./analisis.ts";
 
@@ -130,13 +131,24 @@ test("readIdToken acepta solo cuentas verificadas del dominio y para esta app", 
   assert.throws(() => readIdToken(token({ email: "enzo@plupackembalajes.com", aud: "otro" }), now), /no es para esta app/);
   assert.throws(() => readIdToken(token({ email: "enzo@plupackembalajes.com", exp: 10 }), now), /caducó/);
   assert.throws(() => readIdToken(token({ email: "enzo@plupackembalajes.com", email_verified: false }), now), /no confirmó/);
+  assert.deepEqual(readIdToken(token({ email: "Julian@Dartpac.com.ar", name: "Julián" }), now), { email: "julian@dartpac.com.ar", name: "Julián" });
+  assert.throws(() => readIdToken(token({ email: "x@dartpac.com" }), now), DomainError);
+});
+
+test("los correos del equipo valen con @dartpac.com.ar y con el alias viejo", () => {
+  assert.deepEqual(variantesEmail("Julian@dartpac.com.ar"), ["julian@dartpac.com.ar", "julian@plupackembalajes.com"]);
+  assert.deepEqual(variantesEmail("compras@gmail.com"), ["compras@gmail.com"]);
+  assert.ok(mismoEmail("julian@plupackembalajes.com", "JULIAN@dartpac.com.ar"));
+  assert.ok(!mismoEmail("julian@dartpac.com.ar", "enzo@dartpac.com.ar"));
+  assert.ok(!mismoEmail("julian@gmail.com", "julian@dartpac.com.ar"));
+  assert.ok(esDelEquipo("ailen@plupackembalajes.com") && esDelEquipo("ailen@dartpac.com.ar") && !esDelEquipo("ailen@dartpac.com"));
 });
 
 test("authUrl pide Gmail y permiso permanente solo al conectar", () => {
   const login = new URL(authUrl({ mode: "login", state: "s", redirectUri: "https://app.test/api/google/callback" }));
   assert.equal(login.searchParams.get("scope"), "openid email profile");
   assert.equal(login.searchParams.get("access_type"), null);
-  assert.equal(login.searchParams.get("hd"), "plupackembalajes.com");
+  assert.equal(login.searchParams.get("hd"), "dartpac.com.ar");
   const connect = new URL(authUrl({ mode: "connect", state: "s", redirectUri: "https://app.test/cb", loginHint: "ailen@plupackembalajes.com" }));
   assert.ok(connect.searchParams.get("scope")!.split(" ").includes(GMAIL_SCOPE));
   assert.equal(connect.searchParams.get("access_type"), "offline");

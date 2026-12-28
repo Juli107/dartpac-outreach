@@ -20,9 +20,11 @@ export function googleConfigured() {
   return !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 }
 
-/** Solo las cuentas de este dominio pueden entrar o conectarse. */
+import { dominioPrincipal, esDelEquipo } from "./dominios.ts";
+
+/** Solo las cuentas del equipo (@dartpac.com.ar y el alias viejo) pueden entrar o conectarse. Este es el que se muestra. */
 export function allowedDomain() {
-  return (process.env.GOOGLE_ALLOWED_DOMAIN ?? "plupackembalajes.com").trim().toLowerCase();
+  return dominioPrincipal();
 }
 
 export function callbackUrl(origin: string) {
@@ -84,7 +86,7 @@ export function readIdToken(idToken: string, now = Date.now()): GoogleProfile {
   if (typeof payload.exp !== "number" || payload.exp * 1000 < now) throw new Error("El token caducó");
   const email = String(payload.email ?? "").toLowerCase();
   if (!email || payload.email_verified !== true) throw new Error("Google no confirmó el email");
-  if (!email.endsWith(`@${allowedDomain()}`)) throw new DomainError(email);
+  if (!esDelEquipo(email)) throw new DomainError(email);
   return { email, name: String(payload.name ?? email.split("@")[0]) };
 }
 

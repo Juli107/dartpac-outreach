@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { quienSoy } from "./yo";
+import { mismoEmail } from "./dominios";
 
 /**
  * Quién está usando la app. Cada vendedor entra con su cuenta de Google y ve sus clientes (y los libres); el
@@ -9,9 +10,9 @@ export type Usuario = { email: string; name: string; senderId: string | null; ad
 
 /** Emails con permiso de administrador (ADMIN_EMAILS en Vercel, separados por comas). */
 export function adminEmails() {
-  return (process.env.ADMIN_EMAILS ?? "julian@plupackembalajes.com").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
+  return (process.env.ADMIN_EMAILS ?? "julian@dartpac.com.ar").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
 }
-export const esAdminEmail = (email: string) => adminEmails().includes(email.trim().toLowerCase());
+export const esAdminEmail = (email: string) => !!email.trim() && adminEmails().some((a) => mismoEmail(a, email));
 
 export const ADMIN_CONTRASENA: Usuario = { email: "", name: "Administrador", senderId: null, admin: true };
 

@@ -71,7 +71,7 @@ export async function verifyMailbox(box: Mailbox) {
 }
 
 export function newMessageId(fromAddress: string) {
-  const domain = fromAddress.split("@")[1] || "plupackembalajes.com";
+  const domain = fromAddress.split("@")[1] || "dartpac.com.ar";
   return `<${randomUUID()}@${domain}>`;
 }
 

@@ -300,7 +300,7 @@ export async function guardarVariables(input: unknown): Promise<{ ok: true } | {
   return { ok: true };
 }
 
-/** "Redactar con IA": propone el texto de un paso (email o WhatsApp) para Plupack Embalajes. */
+/** "Redactar con IA": propone el texto de un paso (email o WhatsApp) para Dartpac. */
 export type SugerenciaIA = { asunto: string; texto: string; idea: string };
 
 /**
@@ -314,7 +314,7 @@ export async function redactarConIA(input: { tipo: "EMAIL" | "WHATSAPP" | "TASK"
   const momento = input.orden <= 1 ? "Es el primer contacto: presentate y pedí el contacto de compras." : input.orden >= input.total ? "Es el último mensaje: cerrá con amabilidad y dejá la puerta abierta." : "Es un seguimiento: referí brevemente al mensaje anterior y aportá algo nuevo.";
   const borrador = input.borrador?.trim().slice(0, 1500);
   const pedido = input.pedido?.trim().slice(0, 300);
-  const prompt = `Sos vendedor B2B en Argentina de ${process.env.COMPANY_NAME ?? "Plupack Embalajes"} (marca DARTPAC), mayorista de film stretch, film PVC, film de polietileno, bolsas, embalaje y descartables con stock permanente y envíos a todo el país.
+  const prompt = `Sos vendedor B2B en Argentina de ${process.env.COMPANY_NAME ?? "Dartpac"}, mayorista de film stretch, film PVC, film de polietileno, bolsas, embalaje y descartables con stock permanente y envíos a todo el país.
 Escribí el paso ${input.orden} de ${input.total} de una secuencia de prospección llamada «${input.secuencia}», por ${canal}. ${momento}
 Usá estas variables tal cual, con doble llave, donde correspondan: {{saludo}}, {{empresa}}, {{ciudad}}, {{vendedor}}, {{mi_empresa}}.${propias.length ? ` El equipo también tiene estas (usalas solo si encajan): ${propias.map((p) => `{{${p.clave}}} = «${p.valor.slice(0, 80)}»`).join("; ")}.` : ""} No inventes precios, descuentos ni datos.
 ${input.tipo === "EMAIL" ? "Terminá con una despedida corta (por ejemplo «Saludos,») sin firmar: nada de tu nombre, cargo, empresa ni teléfono al final, porque la firma del remitente se agrega sola debajo.\n" : ""}${borrador ? `Este es el texto actual (tomalo como base, respetando lo que dice): ${borrador}\n` : ""}${pedido ? `Lo que pide el vendedor: ${pedido}\n` : ""}

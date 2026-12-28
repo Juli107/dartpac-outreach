@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { db } from "./db";
 import { signId, verifyId } from "./tokens";
+import { variantesEmail } from "./dominios";
 
 /**
  * Quién usa este navegador: se recuerda al entrar con Google (email firmado en una cookie). Sirve para elegir de
@@ -28,7 +29,7 @@ export async function quienSoy(): Promise<{ email: string; name: string; senderI
   if (!v || !sig || !verifyId(v, sig)) return null;
   try {
     const { e, n } = JSON.parse(Buffer.from(v, "base64url").toString("utf8")) as { e: string; n: string };
-    const sender = await db.sender.findUnique({ where: { email: e }, select: { id: true, name: true } });
+    const sender = await db.sender.findFirst({ where: { email: { in: variantesEmail(e) } }, select: { id: true, name: true } });
     return { email: e, name: sender?.name ?? n ?? e.split("@")[0], senderId: sender?.id ?? null };
   } catch {
     return null;
